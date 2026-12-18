@@ -7,7 +7,8 @@ const PORT = process.env.PORT || 3000;
 const SB_URL = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
 const SB_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const TABLE = "app_state";
-const ALLOWED = new Set(["leveloop-brands-v1", "leveloop-demo-v1", "leveloop-team-v1", "leveloop-content-v1", "leveloop-brandinfo-v1"]);
+// leveloop-data-v2 guarda Marca → Estrategias → Actividades. Las claves v1 de marcas y pendientes quedan como respaldo.
+const ALLOWED = new Set(["leveloop-data-v2", "leveloop-brands-v1", "leveloop-demo-v1", "leveloop-team-v1", "leveloop-content-v1", "leveloop-brandinfo-v1"]);
 const memory = {}; // respaldo si no hay Supabase configurado (solo para pruebas)
 
 const sb = (p, opts = {}) =>
@@ -63,7 +64,10 @@ function page(res, msg) {
 }
 const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8" };
+const types = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+  ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2",
+};
 
 http.createServer(async (req, res) => {
   try {
@@ -142,7 +146,8 @@ http.createServer(async (req, res) => {
     const file = url.pathname === "/" ? "index.html" : path.basename(url.pathname);
     const fp = path.join(__dirname, "public", file);
     if (!fs.existsSync(fp)) { res.writeHead(404); return res.end("No encontrado"); }
-    res.writeHead(200, { "Content-Type": types[path.extname(fp)] || "application/octet-stream" });
+    const ext = path.extname(fp);
+    res.writeHead(200, { "Content-Type": types[ext] || "application/octet-stream", "Cache-Control": ext === ".woff2" || ext === ".png" ? "public, max-age=604800" : "no-cache" });
     fs.createReadStream(fp).pipe(res);
   } catch (e) {
     console.error(e);
