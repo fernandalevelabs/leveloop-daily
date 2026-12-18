@@ -1,13 +1,6 @@
 # Leveloop Daily
 
-Prototipo interno de Leveloop para gestionar pendientes por marca, responsable, estatus, fecha y hora local de entrega. Permite registrar marcas y copiar un avance diario para Slack.
+Seguimiento de pendientes de la agencia: marcas, responsables, fechas y estatus. Corre en Render y guarda los datos en Supabase.
 
-Los datos de ejemplo y los cambios en el navegador se guardan localmente. La aplicación aún no incluye autenticación, sincronización con Supabase ni envío directo a Slack. Usa solo datos de prueba.
-
-## Desarrollo
-
-Con Node.js 24 y npm, ejecuta `npm ci` y luego `npm run dev`.
-
-## Compilación
-
-Ejecuta `npm run build` para generar el sitio estático en `dist/`. El proyecto incluye el logotipo de Leveloop y utiliza Montserrat como fuente de respaldo.
+Variables de entorno en Render: `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`.
+Comandos: Build `npm install`, Start `npm start`.
