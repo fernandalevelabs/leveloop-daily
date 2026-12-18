@@ -7,7 +7,7 @@ const PORT = process.env.PORT || 3000;
 const SB_URL = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
 const SB_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const TABLE = "app_state";
-const ALLOWED = new Set(["leveloop-brands-v1", "leveloop-demo-v1", "leveloop-team-v1", "leveloop-content-v1"]);
+const ALLOWED = new Set(["leveloop-brands-v1", "leveloop-demo-v1", "leveloop-team-v1", "leveloop-content-v1", "leveloop-brandinfo-v1"]);
 const memory = {}; // respaldo si no hay Supabase configurado (solo para pruebas)
 
 const sb = (p, opts = {}) =>

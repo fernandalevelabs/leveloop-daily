@@ -1,6 +1,6 @@
 // Guarda los pendientes y marcas en el servidor (Supabase) en lugar de solo en este navegador.
 (function () {
-  var KEYS = ["leveloop-brands-v1", "leveloop-demo-v1", "leveloop-team-v1"];
+  var KEYS = ["leveloop-brands-v1", "leveloop-demo-v1", "leveloop-team-v1", "leveloop-brandinfo-v1"];
   try {
     var x = new XMLHttpRequest();
     x.open("GET", "/api/state", false);
