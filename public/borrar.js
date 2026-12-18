@@ -103,3 +103,18 @@
   new MutationObserver(revisar).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open"] });
   revisar();
 })();
+// Enlace a la tabla de contenidos de la semana.
+(function () {
+  function poner() {
+    var nav = document.querySelector("nav");
+    if (!nav || nav.querySelector(".lv-contenidos")) return;
+    var a = document.createElement("a");
+    a.href = "/contenidos.html";
+    a.className = "lv-contenidos";
+    a.textContent = "🎬 Contenidos";
+    a.style.cssText = "display:flex;align-items:center;gap:6px;padding:0 10px;color:var(--muted);text-decoration:none;font-weight:600";
+    nav.appendChild(a);
+  }
+  new MutationObserver(poner).observe(document.body, { childList: true, subtree: true });
+  poner();
+})();
