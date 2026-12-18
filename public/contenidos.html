@@ -47,12 +47,13 @@ form input,form select,form textarea{display:block;width:100%;margin-top:4px;pad
     <button class="btn" id="next" aria-label="Semana siguiente">›</button>
     <button class="btn" id="today">Esta semana</button>
   </div>
+  <button class="btn" id="delsel" style="display:none;color:#c0262d;border-color:#f1c4c6">Borrar seleccionados</button>
   <button class="btn primary" id="add">+ Nuevo contenido</button>
 </header>
 <main>
   <div class="summary" id="summary"></div>
   <div class="wrap"><table>
-    <thead><tr><th>Día</th><th>Marca</th><th>Contenido</th><th>Formato</th><th>Responsable</th><th>Estatus</th><th>Notas</th><th></th></tr></thead>
+    <thead><tr><th><input type="checkbox" id="all" aria-label="Seleccionar todos"></th><th>Día</th><th>Marca</th><th>Contenido</th><th>Formato</th><th>Responsable</th><th>Estatus</th><th>Notas</th><th></th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
 </main>
@@ -80,7 +81,7 @@ form input,form select,form textarea{display:block;width:100%;margin-top:4px;pad
   var FORMATS=["Reel","Story","Carrusel","Foto","Video largo","Vlog","En vivo"];
   var STATUS=["Por grabar","Grabado","En edición","Publicado"];
   var DIAS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
-  var state={}, items=[], brands=[], team=[], week=monday(new Date()), editing=null;
+  var picked=new Set(), state={}, items=[], brands=[], team=[], week=monday(new Date()), editing=null;
   function $(s){return document.querySelector(s)}
   function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
   function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -95,14 +96,18 @@ form input,form select,form textarea{display:block;width:100%;margin-top:4px;pad
     var list=items.filter(function(x){return x.date>=start&&x.date<=end}).sort(function(a,b){return (a.date+(a.time||"99")).localeCompare(b.date+(b.time||"99"))});
     var counts=STATUS.map(function(_,i){return list.filter(function(x){return x.status===i}).length});
     $("#summary").innerHTML='<span class="chip"><b>'+list.length+'</b> contenidos esta semana</span>'+STATUS.map(function(s,i){return '<span class="chip"><span class="st s'+i+'">'+s+'</span> '+counts[i]+'</span>'}).join("");
-    if(!list.length){$("#rows").innerHTML='<tr><td colspan="8" class="empty">No hay contenidos para esta semana. Dale a «+ Nuevo contenido».</td></tr>';return}
+    if(!list.length){upd();$("#rows").innerHTML='<tr><td colspan="9" class="empty">No hay contenidos para esta semana. Dale a «+ Nuevo contenido».</td></tr>';return}
     var html="",last="";
     list.forEach(function(x){
-      if(x.date!==last){last=x.date;var d=new Date(x.date+"T12:00");html+='<tr class="day"><td colspan="8">'+DIAS[d.getDay()]+" "+fmt(d,{day:"numeric",month:"long"})+'</td></tr>'}
-      html+='<tr data-id="'+esc(x.id)+'"><td>'+esc(x.time||"—")+'</td><td>'+esc(brands[x.brand]||"—")+'</td><td>'+esc(x.title)+'</td><td>'+esc(FORMATS[x.format]||"")+'</td><td>'+esc(team[x.person]||"—")+'</td><td><button class="st s'+x.status+'" data-act="st" style="border:0;cursor:pointer" title="Cambiar estatus">'+STATUS[x.status]+'</button></td><td>'+esc(x.notes)+'</td><td class="acts"><button data-act="edit">Editar</button><button class="del" data-act="del">Borrar</button></td></tr>';
+      if(x.date!==last){last=x.date;var d=new Date(x.date+"T12:00");html+='<tr class="day"><td colspan="9">'+DIAS[d.getDay()]+" "+fmt(d,{day:"numeric",month:"long"})+'</td></tr>'}
+      html+='<tr data-id="'+esc(x.id)+'"><td><input type="checkbox" class="pick" aria-label="Seleccionar"'+(picked.has(x.id)?' checked':'')+'></td><td>'+esc(x.time||"—")+'</td><td>'+esc(brands[x.brand]||"—")+'</td><td>'+esc(x.title)+'</td><td>'+esc(FORMATS[x.format]||"")+'</td><td>'+esc(team[x.person]||"—")+'</td><td><button class="st s'+x.status+'" data-act="st" style="border:0;cursor:pointer" title="Cambiar estatus">'+STATUS[x.status]+'</button></td><td>'+esc(x.notes)+'</td><td class="acts"><button data-act="edit">Editar</button><button class="del" data-act="del">Borrar</button></td></tr>';
     });
-    $("#rows").innerHTML=html;
+    $("#rows").innerHTML=html; upd();
   }
+  function upd(){var b=$("#delsel");b.style.display=picked.size?"":"none";b.textContent="Borrar seleccionados ("+picked.size+")"}
+  $("#rows").addEventListener("change",function(e){if(!e.target.classList.contains("pick"))return;var id=e.target.closest("tr").dataset.id;e.target.checked?picked.add(id):picked.delete(id);upd()});
+  $("#all").addEventListener("change",function(e){document.querySelectorAll("#rows .pick").forEach(function(c){var id=c.closest("tr").dataset.id;c.checked=e.target.checked;e.target.checked?picked.add(id):picked.delete(id)});upd()});
+  $("#delsel").onclick=function(){if(!picked.size)return;if(!confirm("¿Borrar "+picked.size+" contenidos? No se puede deshacer."))return;items=items.filter(function(i){return !picked.has(i.id)});picked.clear();$("#all").checked=false;render();save()};
   function open(x){
     editing=x||null; var f=$("#frm");
     $("#ftitle").textContent=x?"Editar contenido":"Nuevo contenido";
