@@ -1,0 +1,8 @@
+{
+  "display_information": { "name": "Leveloop Daily", "description": "Manda el avance diario de Leveloop Daily desde tu perfil." },
+  "oauth_config": {
+    "redirect_urls": ["https://leveloop-daily.onrender.com/slack/callback"],
+    "scopes": { "user": ["chat:write"] }
+  },
+  "settings": { "org_deploy_enabled": false, "socket_mode_enabled": false, "token_rotation_enabled": false }
+}
