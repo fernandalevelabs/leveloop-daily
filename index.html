@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leveloop Daily</title>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<header><div class="wrap">
+<div class="logo"><img src="/logo.png" alt="Leveloop">Daily</div>
+<nav></nav><div class="me">FE</div>
+</div></header>
+<main class="wrap">
+<section id="hero">
+<svg class="art" viewBox="0 0 500 300" aria-hidden="true">
+<defs>
+<linearGradient id="disc" x1="0%" x2="95%" y1="0%" y2="60%">
+<stop stop-color="#fff1ce"/><stop offset=".12" stop-color="#ff8103"/><stop offset=".32" stop-color="#ff936f"/><stop offset=".58" stop-color="#c089ef"/><stop offset=".81" stop-color="#8240ff"/><stop offset="1" stop-color="#4a0cda"/>
+</linearGradient>
+<linearGradient id="edge" x2=".3" y2="1"><stop stop-color="white"/><stop offset=".6" stop-color="#ffede8"/><stop offset="1" stop-color="#cbb3ff"/></linearGradient>
+</defs>
+<g transform="translate(256 150) rotate(43)" fill="url(#disc)" stroke="url(#edge)" stroke-width="3">
+<ellipse cy="121" rx="68" ry="21"/><ellipse cy="96" rx="110" ry="32"/><ellipse cy="61" rx="137" ry="38"/><ellipse cy="17" rx="155" ry="42"/><ellipse cy="-31" rx="150" ry="41"/><ellipse cy="-74" rx="126" ry="35"/><ellipse cy="-108" rx="92" ry="27"/><ellipse cy="-131" rx="47" ry="14"/>
+</g></svg>
+<div class="copy"><div id="date"></div><h1>Hola, Fernanda <span aria-hidden="true"><svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="4"><path d="M16 0v32M0 16h32M5 5l22 22M5 27 27 5"/></svg></span></h1><div id="progress"></div></div>
+</section>
+<div class="heading"><h2></h2><div class="actions"><button class="primary" id="new-brand" hidden><i data-icon="Plus"></i>Nueva marca</button><button id="slack"><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><defs><g id="arm"><rect x="1" y="9" width="14" height="6" rx="3"/><path d="M15 7h-3a3 3 0 1 1 3-3Z"/></g></defs><use href="#arm" fill="#36C5F0"/><use href="#arm" transform="rotate(90 16 16)" fill="#2EB67D"/><use href="#arm" transform="rotate(180 16 16)" fill="#ECB22E"/><use href="#arm" transform="rotate(270 16 16)" fill="#E01E5A"/></svg>Avance para Slack</button><button class="primary" id="new"><i data-icon="Plus"></i>Nuevo pendiente</button></div></div>
+<div id="toolbar"><div id="tabs"></div><div class="actions"><label class="search"><i data-icon="Search"></i><input id="query" type="search" placeholder="Buscar..." aria-label="Buscar"></label><button id="filter"><i data-icon="SlidersHorizontal"></i>Filtros</button></div></div>
+<div id="results"></div>
+</main>
+<dialog><form></form></dialog>
+<dialog id="brand-modal" aria-labelledby="brand-title">
+<form>
+<div class="heading"><h2 id="brand-title">Nueva marca</h2><button type="button" id="cancel-brand" aria-label="Cerrar"><i data-icon="X"></i></button></div>
+<label>Nombre de la marca<input id="brand-name" placeholder="Ej. Casa Luna" maxlength="60" required autofocus></label>
+<button class="primary">Guardar marca</button>
+</form>
+</dialog>
+<script type="module" src="/src/main.js"></script>
+</body></html>
