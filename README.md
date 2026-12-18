@@ -2,7 +2,7 @@
 
 Seguimiento de pendientes de la agencia, organizado por **Marca → Estrategias → Actividades**. Corre en Render y guarda los datos en Supabase.
 
-Variables de entorno en Render: `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` (y las de Slack si se usa el envío del avance).
+Variables de entorno en Render: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `ALLOWED_EMAILS` (correos que pueden entrar, separados por coma), y las de Slack si se usa el envío del avance.
 Comandos: Build `npm install`, Start `npm start`. Sin Supabase, `node server.js` guarda en memoria (solo para pruebas).
 
 ## Archivos
@@ -16,3 +16,11 @@ Comandos: Build `npm install`, Start `npm start`. Sin Supabase, `node server.js`
 - `leveloop-data-v2`: `{ brands: [{id, name}], strategies: [{id, brandId, name, goal, period, s}], activities: [{id, strategyId, name, p, d, time, s, done}] }`.
 - `leveloop-team-v1`: nombres del equipo. `leveloop-brandinfo-v1`: logo, descripción y kit por nombre de marca.
 - `leveloop-brands-v1` y `leveloop-demo-v1`: versión anterior. Al abrir la app por primera vez se pasan a `leveloop-data-v2` (cada pendiente queda en la estrategia "General" de su marca) y no se borran.
+
+## Acceso
+
+- Se entra con Google por Supabase Auth (flujo PKCE en el servidor, sin llaves en el navegador). Solo pasan los correos de `ALLOWED_EMAILS`; si la variable falta, nadie entra.
+- La sesión es una cookie firmada de 30 días. Quitar un correo de la lista lo saca en su siguiente visita. `SESSION_SECRET` es opcional (si falta, se deriva de la llave de Supabase).
+- Todo pide sesión salvo `/login`, `/auth/*`, `/health`, `logo.png` y la fuente. Las rutas `/api/*` responden 401.
+- Slack: cada conexión guarda el correo de quien la hizo; solo esa persona puede mandar avances con ella o desconectarla.
+- Configuración: cliente OAuth web en Google Cloud con la URL de retorno `https://<proyecto>.supabase.co/auth/v1/callback`; en Supabase, proveedor Google activado, Site URL `https://leveloop-daily.onrender.com` y Redirect URL `https://leveloop-daily.onrender.com/auth/callback`.

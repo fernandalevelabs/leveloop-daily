@@ -88,7 +88,8 @@ form input,form select,form textarea{display:block;width:100%;margin-top:4px;pad
   function monday(d){d=new Date(d.getFullYear(),d.getMonth(),d.getDate());var k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return d}
   function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
   function fmt(d,o){return d.toLocaleDateString("es-MX",o)}
-  function save(){return fetch("/api/state/"+KEY,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(items)}).then(function(r){if(!r.ok)throw 0}).catch(function(){alert("No se pudo guardar. Revisa tu conexión.")})}
+  function toLogin(){location.href="/login?next=/contenidos.html"}
+  function save(){return fetch("/api/state/"+KEY,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(items)}).then(function(r){if(r.status===401){toLogin();return}if(!r.ok)throw 0}).catch(function(){alert("No se pudo guardar. Revisa tu conexión.")})}
   function opts(sel,list,val){sel.innerHTML=list.map(function(t,i){return '<option value="'+i+'"'+(String(i)===String(val)?" selected":"")+'>'+esc(t)+'</option>'}).join("")}
   function render(){
     var start=ymd(week), end=ymd(addDays(week,6));
@@ -134,7 +135,7 @@ form input,form select,form textarea{display:block;width:100%;margin-top:4px;pad
     if(a==="st"){x.status=(x.status+1)%STATUS.length;render();save()}
     if(a==="del"&&confirm("¿Borrar «"+x.title+"»? No se puede deshacer.")){items=items.filter(function(i){return i!==x});render();save()}
   });
-  fetch("/api/state",{cache:"no-store"}).then(function(r){return r.json()}).then(function(s){
+  fetch("/api/state",{cache:"no-store"}).then(function(r){if(r.status===401){toLogin();throw 0}return r.json()}).then(function(s){
     state=s||{}; items=Array.isArray(state[KEY])?state[KEY]:[];
     brands=state[BR]||["Flora","Órbita","Norte","Marea","Solana"];
     team=state[TEAM]||["Fernanda","Andrés","Valeria","Diego","Mariana"];

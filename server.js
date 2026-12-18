@@ -64,6 +64,118 @@ function page(res, msg) {
 }
 const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+
+// ---- Inicio de sesión con Google (Supabase Auth) ----
+// Solo entran los correos de ALLOWED_EMAILS (separados por coma). Si falta, nadie entra.
+const crypto = require("crypto");
+const ALLOWED_EMAILS = new Set((process.env.ALLOWED_EMAILS || "").split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean));
+const SESSION_SECRET = process.env.SESSION_SECRET || crypto.createHash("sha256").update("leveloop-session:" + SB_KEY).digest("hex");
+const SESSION_DAYS = 30;
+const SECURE = /^https:/.test(process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "");
+const authReady = () => !!(SB_URL && SB_KEY && ALLOWED_EMAILS.size && BASE_URL);
+const b64u = (buf) => Buffer.from(buf).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const sign = (data) => b64u(crypto.createHmac("sha256", SESSION_SECRET).update(data).digest());
+
+function cookies(req) {
+  const out = {};
+  for (const part of (req.headers.cookie || "").split(";")) {
+    const i = part.indexOf("=");
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return out;
+}
+function cookie(name, value, maxAge, p = "/") {
+  return `${name}=${encodeURIComponent(value)}; Path=${p}; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${SECURE ? "; Secure" : ""}`;
+}
+function getUser(req) {
+  const raw = cookies(req).lv_sess || "";
+  const [data, sig] = raw.split(".");
+  if (!data || !sig) return null;
+  const good = sign(data);
+  if (sig.length !== good.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(good))) return null;
+  try {
+    const u = JSON.parse(Buffer.from(data, "base64").toString("utf8"));
+    if (!u.e || !u.x || Date.now() > u.x) return null;
+    if (!ALLOWED_EMAILS.has(String(u.e).toLowerCase())) return null; // si la quitan de la lista, deja de entrar
+    return { email: String(u.e).toLowerCase(), name: u.n || "" };
+  } catch (e) { return null; }
+}
+function sessionCookie(email, name) {
+  const data = b64u(JSON.stringify({ e: email, n: name, x: Date.now() + SESSION_DAYS * 864e5 }));
+  return cookie("lv_sess", data + "." + sign(data), SESSION_DAYS * 86400);
+}
+const safeNext = (n) => (typeof n === "string" && /^\/(?!\/)[\w\-./?=&%]*$/.test(n) && !n.startsWith("/auth") && !n.startsWith("/login") ? n : "/");
+
+function redirect(res, to, extraHeaders = {}) {
+  res.writeHead(302, { Location: to, "Cache-Control": "no-store", ...extraHeaders });
+  res.end();
+}
+
+function loginPage(res, req, url) {
+  const e = url.searchParams.get("e") || "";
+  const next = safeNext(url.searchParams.get("next") || "/");
+  const correo = escHtml((url.searchParams.get("email") || "").slice(0, 120));
+  const msgs = {
+    noauth: `El correo <b>${correo}</b> no tiene acceso. Pide que lo agreguen a la lista del equipo.`,
+    fail: "No se pudo entrar con Google. Inténtalo otra vez.",
+    expired: "El inicio de sesión tardó demasiado. Inténtalo otra vez.",
+    out: "Cerraste sesión.",
+  };
+  const msg = !authReady() ? "Falta configurar el acceso en Render (ALLOWED_EMAILS y la conexión con Supabase)." : msgs[e] || "";
+  res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+  res.end(`<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Entrar · Leveloop Daily</title>
+<style>@font-face{font-family:M;src:url(/montserrat.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:M,system-ui,sans-serif;background:linear-gradient(135deg,#fff7ee,#f1eaff);color:#1d1530;padding:20px}
+.card{background:#fff;border-radius:24px;padding:40px 32px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(74,12,218,.12)}
+.logo{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:20px;margin-bottom:24px}.logo img{height:28px}
+h1{font-size:22px;margin:0 0 8px}p{color:#5d566b;font-size:14px;line-height:1.5;margin:0 0 24px}
+a.g{display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #ddd6ec;border-radius:999px;padding:12px 18px;color:#1d1530;text-decoration:none;font-weight:600}
+a.g:hover{background:#f7f3ff}.msg{background:#fff3e8;color:#8a3d00;border-radius:12px;padding:12px;font-size:14px;margin-bottom:20px}</style></head>
+<body><main class="card"><div class="logo"><img src="/logo.png" alt="Leveloop">Daily</div>
+<h1>Hola de nuevo</h1><p>Entra con la cuenta de Google de tu trabajo.</p>
+${msg ? `<div class="msg">${msg}</div>` : ""}
+${authReady() ? `<a class="g" href="/auth/google?next=${encodeURIComponent(next)}"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar con Google</a>` : ""}
+</main></body></html>`);
+}
+
+async function handleAuth(req, res, url) {
+  if (url.pathname === "/login") { loginPage(res, req, url); return true; }
+  if (url.pathname === "/auth/logout") { redirect(res, "/login?e=out", { "Set-Cookie": cookie("lv_sess", "", 0) }); return true; }
+  if (url.pathname === "/auth/google") {
+    if (!authReady()) { redirect(res, "/login"); return true; }
+    const verifier = b64u(crypto.randomBytes(32));
+    const challenge = b64u(crypto.createHash("sha256").update(verifier).digest());
+    const next = safeNext(url.searchParams.get("next") || "/");
+    const q = new URLSearchParams({ provider: "google", redirect_to: BASE_URL + "/auth/callback", code_challenge: challenge, code_challenge_method: "s256" });
+    redirect(res, `${SB_URL}/auth/v1/authorize?${q}`, { "Set-Cookie": cookie("lv_pkce", verifier + "|" + next, 600, "/auth") });
+    return true;
+  }
+  if (url.pathname === "/auth/callback") {
+    const clear = cookie("lv_pkce", "", 0, "/auth");
+    const [verifier, next] = (cookies(req).lv_pkce || "").split("|");
+    const code = url.searchParams.get("code");
+    if (url.searchParams.get("error")) { console.error("google login", url.searchParams.get("error_description") || url.searchParams.get("error")); redirect(res, "/login?e=fail", { "Set-Cookie": clear }); return true; }
+    if (!verifier || !code) { redirect(res, "/login?e=expired", { "Set-Cookie": clear }); return true; }
+    const r = await fetch(`${SB_URL}/auth/v1/token?grant_type=pkce`, {
+      method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ auth_code: code, code_verifier: verifier }),
+    });
+    const d = await r.json().catch(() => ({}));
+    const u = d.user || {};
+    const prov = (u.app_metadata && (u.app_metadata.providers || [u.app_metadata.provider])) || [];
+    const email = String(u.email || "").toLowerCase();
+    if (!r.ok || !email || !prov.includes("google")) { console.error("google login", r.status, d.error_code || d.msg || d.error || ""); redirect(res, "/login?e=fail", { "Set-Cookie": clear }); return true; }
+    if (!ALLOWED_EMAILS.has(email)) { console.warn("acceso negado a", email); redirect(res, "/login?e=noauth&email=" + encodeURIComponent(email), { "Set-Cookie": clear }); return true; }
+    const meta = u.user_metadata || {};
+    res.writeHead(302, { Location: safeNext(next), "Cache-Control": "no-store", "Set-Cookie": [clear, sessionCookie(email, String(meta.full_name || meta.name || "").slice(0, 80))] });
+    res.end();
+    return true;
+  }
+  return false;
+}
+// Archivos que la pantalla de entrada necesita sin sesión.
+const PUBLIC_FILES = new Set(["/logo.png", "/montserrat.woff2", "/health", "/favicon.ico"]);
+
 const types = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2",
@@ -72,6 +184,13 @@ const types = {
 http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://x");
+    if (await handleAuth(req, res, url)) return;
+    const user = getUser(req);
+    if (!user && !PUBLIC_FILES.has(url.pathname)) {
+      if (url.pathname.startsWith("/api/")) return json(res, 401, { error: "Inicia sesión para continuar." });
+      return redirect(res, "/login" + (url.pathname === "/" ? "" : "?next=" + encodeURIComponent(url.pathname)));
+    }
+    if (url.pathname === "/api/me" && req.method === "GET") return json(res, 200, user);
     if (url.pathname === "/api/state" && req.method === "GET") {
       res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
       return res.end(JSON.stringify(await readAll()));
@@ -87,7 +206,7 @@ http.createServer(async (req, res) => {
     if (url.pathname === "/api/slack/status" && req.method === "GET") {
       const t = (await readKey(TOKENS_KEY)) || {};
       const conectados = {};
-      for (const k of Object.keys(t)) conectados[k] = { slackUser: t[k].name || "" };
+      for (const k of Object.keys(t)) conectados[k] = { slackUser: t[k].name || "", mine: t[k].owner === user.email, owned: !!t[k].owner };
       return json(res, 200, { configurado: !!(SLACK_ID && SLACK_SECRET && SLACK_CHANNEL && BASE_URL), conectados });
     }
     if (url.pathname === "/slack/login" && req.method === "GET") {
@@ -95,7 +214,7 @@ http.createServer(async (req, res) => {
       const persona = (url.searchParams.get("persona") || "").slice(0, 80);
       if (!persona) return page(res, "Falta la persona.");
       const state = require("crypto").randomBytes(16).toString("hex");
-      pendientes.set(state, { persona, t: Date.now() });
+      pendientes.set(state, { persona, owner: user.email, t: Date.now() });
       const q = new URLSearchParams({ client_id: SLACK_ID, user_scope: "chat:write", redirect_uri: BASE_URL + "/slack/callback", state });
       res.writeHead(302, { Location: "https://slack.com/oauth/v2/authorize?" + q });
       return res.end();
@@ -103,7 +222,7 @@ http.createServer(async (req, res) => {
     if (url.pathname === "/slack/callback" && req.method === "GET") {
       const st = pendientes.get(url.searchParams.get("state") || "");
       pendientes.delete(url.searchParams.get("state") || "");
-      if (!st || Date.now() - st.t > 15 * 60 * 1000) return page(res, "El enlace venció. Vuelve a darle Conectar Slack.");
+      if (!st || st.owner !== user.email || Date.now() - st.t > 15 * 60 * 1000) return page(res, "El enlace venció. Vuelve a darle Conectar Slack.");
       if (url.searchParams.get("error")) return page(res, "No se conectó Slack.");
       const r = await fetch("https://slack.com/api/oauth.v2.access", {
         method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -117,13 +236,14 @@ http.createServer(async (req, res) => {
         nombre = (u.user && (u.user.real_name || u.user.name)) || "";
       } catch (e) {}
       const t = (await readKey(TOKENS_KEY)) || {};
-      t[st.persona] = { token: d.authed_user.access_token, user: d.authed_user.id, name: nombre };
+      t[st.persona] = { token: d.authed_user.access_token, user: d.authed_user.id, name: nombre, owner: user.email };
       await write(TOKENS_KEY, t);
       return page(res, "Listo, " + escHtml(st.persona) + " quedó conectada a Slack" + (nombre ? " como " + escHtml(nombre) : "") + ".");
     }
     if (url.pathname === "/api/slack/disconnect" && req.method === "POST") {
       const { persona } = JSON.parse(await readBody(req) || "{}");
       const t = (await readKey(TOKENS_KEY)) || {};
+      if (t[persona] && t[persona].owner && t[persona].owner !== user.email) return json(res, 403, { error: "Solo quien conectó este Slack puede desconectarlo." });
       delete t[persona]; await write(TOKENS_KEY, t);
       return json(res, 200, { ok: true });
     }
@@ -133,6 +253,7 @@ http.createServer(async (req, res) => {
       const t = (await readKey(TOKENS_KEY)) || {};
       const who = t[persona];
       if (!who) return json(res, 400, { error: persona + " no ha conectado Slack." });
+      if (who.owner !== user.email) return json(res, 403, { error: "Solo puedes mandar el avance desde el Slack que tú conectaste." });
       if (!text || !String(text).trim()) return json(res, 400, { error: "El avance está vacío." });
       const r = await fetch("https://slack.com/api/chat.postMessage", {
         method: "POST", headers: { "Content-Type": "application/json; charset=utf-8", Authorization: "Bearer " + who.token },

@@ -73,12 +73,15 @@
     return out;
   }
 
+  // Si la sesión venció, de vuelta a la pantalla de entrar.
+  function toLogin() { location.href = "/login?next=" + encodeURIComponent(location.pathname); }
+
   function putKey(key, value) {
     var body = JSON.stringify(value);
     try { localStorage.setItem(key, body); } catch (e) {}
     if (!online) { toast("Sin conexión con el servidor: el cambio solo quedó en este navegador."); return Promise.resolve(false); }
     return fetch("/api/state/" + encodeURIComponent(key), { method: "PUT", headers: { "Content-Type": "application/json" }, body: body })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return true; })
+      .then(function (r) { if (r.status === 401) { toLogin(); return false; } if (!r.ok) throw new Error(r.status); return true; })
       .catch(function () { toast("No se pudo guardar el cambio. Revisa tu conexión e inténtalo otra vez."); return false; });
   }
   var saveDb = function () { return putKey(KEY_DATA, db); };
@@ -595,7 +598,7 @@
 
   function openAvance() {
     render();
-    var nombres = Object.keys(slack.conectados);
+    var nombres = Object.keys(slack.conectados).filter(function (n) { return slack.conectados[n].mine; });
     var send = !slack.configurado ? ""
       : !nombres.length ? '<div class="send"><small>Para mandarlo a Slack desde tu perfil, conecta tu cuenta en Equipo → Conectar Slack.</small></div>'
       : '<div class="send"><select aria-label="Enviar como">' + options(nombres.map(function (n) { return [n, n]; })) + '</select><button type="button" class="send-btn">Enviar a Slack</button><small class="msg"></small></div>';
@@ -620,7 +623,9 @@
   }
 
   function slackPerson(name) {
-    if (slack.conectados[name]) {
+    var con = slack.conectados[name];
+    if (con) {
+      if (con.owned && !con.mine) return alert("Este Slack lo conectó otra persona. Solo ella puede desconectarlo.");
       if (!confirm("¿Desconectar el Slack de " + name + "?")) return;
       fetch("/api/slack/disconnect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ persona: name }) })
         .then(loadSlack);
@@ -731,12 +736,34 @@
     });
   }
 
+  // Quién inició sesión: saludo, iniciales y botón para salir.
+  function loadMe() {
+    fetch("/api/me", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
+      if (!me || !me.email) return;
+      var name = me.name || me.email.split("@")[0], first = name.split(" ")[0];
+      var h1 = $("#hero h1");
+      if (h1 && h1.firstChild) h1.firstChild.nodeValue = "Hola, " + first + " ";
+      var el = $(".me");
+      if (!el) return;
+      el.textContent = name.split(/\s+/).map(function (w) { return w.charAt(0); }).join("").slice(0, 2).toUpperCase();
+      el.title = me.email + " · Toca para cerrar sesión";
+      el.style.cursor = "pointer";
+      el.setAttribute("role", "button");
+      el.tabIndex = 0;
+      var salir = function () { if (confirm("¿Cerrar sesión de " + me.email + "?")) location.href = "/auth/logout"; };
+      el.onclick = salir;
+      el.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); salir(); } };
+    }).catch(function () {});
+  }
+
   // ---------- Arranque ----------
   function start() {
     bind();
+    loadMe();
     fetch("/api/state", { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .catch(function () {
+      .then(function (r) { if (r.status === 401) { toLogin(); throw new Error("401"); } if (!r.ok) throw new Error(r.status); return r.json(); })
+      .catch(function (e) {
+        if (e && e.message === "401") return new Promise(function () {}); // ya va a la pantalla de entrar
         online = false;
         toast("No se pudo conectar con el servidor. Mostrando lo guardado en este navegador.");
         return readLocal();
