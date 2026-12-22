@@ -4,17 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Leveloop Daily</title>
+  <meta name="theme-color" content="#ffffff">
+  <script src="/theme.js"></script>
   <link rel="preload" href="/montserrat.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/marca.css">
   <script src="/icons.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
   <header>
     <div class="wrap">
-      <div class="logo"><img src="/logo.png" alt="Leveloop">Daily</div>
+      <a class="lv-logo logo" href="/"><span class="mark" role="img" aria-label="Leveloop"></span>Daily</a>
       <nav></nav>
-      <div class="me">FE</div>
+      <div class="right">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro"></button>
+        <div class="me">FE</div>
+      </div>
     </div>
   </header>
 

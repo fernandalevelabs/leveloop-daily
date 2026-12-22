@@ -6,11 +6,11 @@ body, h1, h2 { margin:0 }
 [hidden] { display:none!important }
 .wrap { width:min(1216px,91%); margin:auto }
 header { border-bottom:1px solid var(--border); background:#fff }
-header .wrap, .logo, nav, button, .heading, .actions, #toolbar, #tabs, .search, .row>div, #date, #progress>div, .pill { align-items:center; display:flex }
+header .wrap, header .right, nav, button, .heading, .actions, #toolbar, #tabs, .search, .row>div, #date, #progress>div, .pill { align-items:center; display:flex }
 header .wrap, .heading, #toolbar, #progress>div { justify-content:space-between }
 header .wrap { height:82px }
-.logo { letter-spacing:-1.2px; color:var(--purple); gap:7px; font-size:23px; font-weight:650 }
-.logo img { width:142px; margin-top:-5px }
+header .logo { font-size:23px }
+header .right { gap:10px }
 .me, .avatar, .brand { border-radius:50%; flex:none; place-items:center; width:30px; height:30px; font-size:11px; font-weight:680; display:grid }
 .me { color:#5a21bf; background:#e7ddff; width:39px; height:39px; font-size:13px }
 nav { gap:6px; margin-right:9% }
@@ -107,7 +107,7 @@ p { text-align:center; overflow-wrap:anywhere; padding:15px }
 @media (width<=880px) {
   #toolbar { flex-direction:column; align-items:stretch }
   .search { flex:1 }
-  .logo img { width:115px }
+  header .logo { --w:115px; font-size:19px }
   nav button { font-size:12px }
   .copy { padding:26px }
   .art { right:0 }
@@ -274,3 +274,67 @@ form textarea[rows] { height:auto }
 
 /* ---- Aviso ---- */
 .toast { position:fixed; left:50%; bottom:140px; transform:translateX(-50%); z-index:30; background:#1d1a29; color:#fff; padding:10px 16px; border-radius:12px; font-size:13px; box-shadow:0 6px 20px #1d1a2950; max-width:90vw; text-align:center }
+
+/* ---- Modo oscuro (lo activa theme.js con data-theme="dark" en <html>) ---- */
+[data-theme=dark] { color-scheme:dark; --purple:#a98bff; --border:#2e2a3b; --muted:#a29db4; color:#ece9f4; background:#121019 }
+[data-theme=dark] header, [data-theme=dark] nav { background:#17141f }
+[data-theme=dark] .me { color:#ddd0ff; background:#34285a }
+[data-theme=dark] button, [data-theme=dark] .search { background:#1d1a28 }
+[data-theme=dark] button:hover { background:#2a2440 }
+[data-theme=dark] nav button, [data-theme=dark] #tabs button, [data-theme=dark] .row button, [data-theme=dark] .close, [data-theme=dark] h2 .back { background:0 0 }
+[data-theme=dark] nav .active, [data-theme=dark] nav button:hover, [data-theme=dark] nav a:hover { background:#2a2145 }
+[data-theme=dark] .primary, [data-theme=dark] .title input:checked { background:#6e29f8; color:#fff }
+[data-theme=dark] .primary:hover { background:#7f45ff }
+[data-theme=dark] #tabs span { background:#2a2637 }
+[data-theme=dark] #tabs .selected { background:#2a2145 }
+[data-theme=dark] .selected span { background:#3d2f6b!important }
+[data-theme=dark] .search { color:var(--muted) }
+[data-theme=dark] #results, [data-theme=dark] .group, [data-theme=dark] .brand-card, [data-theme=dark] .strategy { background:#1a1724 }
+[data-theme=dark] #results.plain { background:0 0 }
+[data-theme=dark] .group:hover, [data-theme=dark] .group:focus-visible { background:#241f33 }
+[data-theme=dark] .row { border-top-color:#26222f }
+[data-theme=dark] .row.head { background:#201c2b }
+[data-theme=dark] .strategy-body .empty { border-top-color:#26222f }
+[data-theme=dark] .title input { border-color:#4a4559 }
+[data-theme=dark] .complete .title button { color:#77728a }
+[data-theme=dark] .b1 { background:#4a4560 }
+[data-theme=dark] .a0 { color:#cdb6ff; background:#2e2350 }
+[data-theme=dark] .a1 { color:#ffb88e; background:#3d2618 }
+[data-theme=dark] .a2 { color:#ff9cc6; background:#3d1a2b }
+[data-theme=dark] .a3 { color:#9cc9f2; background:#172b3d }
+[data-theme=dark] .a4 { color:#84dcc4; background:#12302a }
+[data-theme=dark] .late, [data-theme=dark] .late svg { color:#ff6b85 }
+[data-theme=dark] .due svg { color:#8e89a1 }
+[data-theme=dark] .s0 { color:#b8b3c7; background:#262230 }
+[data-theme=dark] .s1 { color:#ffb46b; background:#3a2611 }
+[data-theme=dark] .s2 { color:#c4a8ff; background:#2b2148 }
+[data-theme=dark] .s3 { color:#6fdcb2; background:#12302a }
+[data-theme=dark] .row .more { color:var(--muted) }
+[data-theme=dark] #progress, [data-theme=dark] .brand-card .info p, [data-theme=dark] .strategy .goal { color:#c3bed2 }
+[data-theme=dark] #progress>div { color:#ece9f4 }
+[data-theme=dark] .track, [data-theme=dark] .mini-track { background:#2f2a3d }
+[data-theme=dark] dialog { background:#1b1825; color:#ece9f4 }
+[data-theme=dark] form input, [data-theme=dark] select, [data-theme=dark] textarea { background:#13111a; border-color:#363143 }
+[data-theme=dark] .chip.ficha { border-color:#4a3a80; background:#231c3d }
+[data-theme=dark] .chip.del, [data-theme=dark] button.danger, [data-theme=dark] .danger-wide { color:#ff8a8f; border-color:#5a2a2e; background:#2a1618 }
+[data-theme=dark] .chip.del:hover, [data-theme=dark] button.danger:hover { background:#3a1d20 }
+[data-theme=dark] .chip.slack { color:#e7b8e8; border-color:#4a3b5a }
+[data-theme=dark] .chip.slack.on { color:#6fdcb2; border-color:#1f5a46; background:#12302a }
+[data-theme=dark] .empty-card { background:#1a1724; border-color:#4a3a80 }
+[data-theme=dark] .picked, [data-theme=dark] .picked:hover { background:#3a1d22!important }
+[data-theme=dark] .toast, [data-theme=dark] .selbar { border:1px solid #3a3550 }
+[data-theme=dark] .selbar button { background:#3a3550 }
+[data-theme=dark] .selbar button:hover { background:#4a4466 }
+[data-theme=dark] .selbar .b { background:#e5484d }
+[data-theme=dark] .selbar .b:hover { background:#d13a3f }
+[data-theme=dark] .send button { background:#611f69; color:#fff }
+[data-theme=dark] #hero { background:radial-gradient(31% 105% at 93% 120%,#ff8103b3,#0000 80%),radial-gradient(39% 150% at 69% 122%,#7a36ff 0%,#5b46ff80 47%,#0000 83%),radial-gradient(30% 140% at 3% -52%,#4b2fa0,#0000),linear-gradient(115deg,#1f1836,#181424 44%,#2b1b24 85%,#231a36) }
+[data-theme=dark] #hero:after { opacity:.08 }
+[data-theme=dark] .art { filter:drop-shadow(6px 14px 15px #00000080) }
+@media (width<=780px) {
+  [data-theme=dark] .row { background:#1a1724 }
+  [data-theme=dark] #results { background:0 0 }
+  [data-theme=dark] #hero { background-color:#181424 }
+  [data-theme=dark] #hero:before { background:linear-gradient(90deg,#18142400 35%,#181424ab 61%,#0000 75%) }
+  [data-theme=dark] #progress b { color:#cdb6ff }
+}

@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Contenidos de la semana · Leveloop Daily</title>
+<meta name="theme-color" content="#ffffff">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/marca.css">
 <style>
 :root{--purple:#6e29f8;--border:#e7e5ed;--muted:#666375;--bg:#f7f6fb}
 *{box-sizing:border-box}
@@ -35,10 +38,23 @@ form label{display:block;margin-bottom:12px;font-size:14px;color:var(--muted)}
 form input,form select,form textarea{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--border);border-radius:10px;color:#1d1a29;background:#fff}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+header .lv-logo{--w:104px;font-size:17px;margin-right:6px}
+/* Modo oscuro */
+[data-theme=dark]{color-scheme:dark;--purple:#a98bff;--border:#2e2a3b;--muted:#a29db4;--bg:#121019}
+[data-theme=dark] body{color:#ece9f4}
+[data-theme=dark] header{background:#17141f}
+[data-theme=dark] .btn,[data-theme=dark] .chip,[data-theme=dark] .wrap{background:#1a1724;color:inherit}
+[data-theme=dark] .btn.primary{background:#6e29f8;color:#fff}
+[data-theme=dark] tr.day td{background:#2a2145;color:#d4c3ff}
+[data-theme=dark] .s0{background:#3a2611;color:#ffb46b}[data-theme=dark] .s1{background:#172b3d;color:#9cc9f2}[data-theme=dark] .s2{background:#2b2148;color:#c4a8ff}[data-theme=dark] .s3{background:#12302a;color:#6fdcb2}
+[data-theme=dark] .acts .del:hover,[data-theme=dark] #delsel{color:#ff8a8f!important;border-color:#5a2a2e!important}
+[data-theme=dark] dialog{background:#1b1825;color:#ece9f4}
+[data-theme=dark] form input,[data-theme=dark] form select,[data-theme=dark] form textarea{background:#13111a;color:#ece9f4}
 </style>
 </head>
 <body>
 <header>
+  <a class="lv-logo" href="/"><span class="mark" role="img" aria-label="Leveloop"></span>Daily</a>
   <a class="back" href="/">← Pendientes</a>
   <h1>Contenidos por grabar</h1>
   <div class="week">
@@ -49,6 +65,7 @@ form input,form select,form textarea{display:block;width:100%;margin-top:4px;pad
   </div>
   <button class="btn" id="delsel" style="display:none;color:#c0262d;border-color:#f1c4c6">Borrar seleccionados</button>
   <button class="btn primary" id="add">+ Nuevo contenido</button>
+  <button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro"></button>
 </header>
 <main>
   <div class="summary" id="summary"></div>
