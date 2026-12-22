@@ -63,6 +63,7 @@
   var team = [];
   var info = {};
   var slack = { configurado: false, conectados: {} };
+  var canal = { listo: false, on: false, hour: 18 };
   var online = true; // false si no se pudo leer el servidor al abrir
 
   function readLocal() {
@@ -602,7 +603,32 @@
     var send = !slack.configurado ? ""
       : !nombres.length ? '<div class="send"><small>Para mandarlo a Slack desde tu perfil, conecta tu cuenta en Equipo → Conectar Slack.</small></div>'
       : '<div class="send"><select aria-label="Enviar como">' + options(nombres.map(function (n) { return [n, n]; })) + '</select><button type="button" class="send-btn">Enviar a Slack</button><small class="msg"></small></div>';
-    var f = openDialog("Avance para Slack", '<textarea class="avance" aria-label="Avance editable"></textarea><button type="button" class="primary copy">' + icon("Copy") + "Copiar avance</button>" + send);
+    var horas = []; for (var h = 8; h <= 22; h++) horas.push([String(h), (h % 12 || 12) + (h < 12 ? " am" : " pm")]);
+    var canalHtml = !canal.listo ? '<div class="send"><small>Para mandarlo a #leveloop-agency falta conectar Slack en Render.</small></div>'
+      : '<div class="send canal"><button type="button" class="send-btn canal-btn">Enviar a #leveloop-agency</button><small class="msg canal-msg"></small></div>' +
+        '<div class="send"><label><input type="checkbox" class="canal-on"' + (canal.on ? " checked" : "") + '> Mandarlo automático de lunes a viernes a las</label> <select class="canal-hour" aria-label="Hora del envío diario">' + options(horas) + '</select><small class="msg canal-cfg-msg"></small></div>';
+    var f = openDialog("Avance para Slack", '<textarea class="avance" aria-label="Avance editable"></textarea><button type="button" class="primary copy">' + icon("Copy") + "Copiar avance</button>" + canalHtml + send);
+    if (canal.listo) {
+      f.querySelector(".canal-hour").value = String(canal.hour || 18);
+      var cb = f.querySelector(".canal-btn"), cm = f.querySelector(".canal-msg");
+      cb.onclick = function () {
+        if (!confirm("¿Mandar este avance a #leveloop-agency? Lo verá todo el canal.")) return;
+        cb.disabled = true; cm.textContent = "Enviando...";
+        fetch("/api/slack/canal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: ta.value }) })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (x) { cm.textContent = x.ok ? "Enviado a #leveloop-agency ✓" : (x.d.error || "No se pudo enviar."); cb.disabled = x.ok; })
+          .catch(function () { cm.textContent = "No se pudo enviar. Revisa tu conexión."; cb.disabled = false; });
+      };
+      var saveCanal = function () {
+        var on = f.querySelector(".canal-on").checked, hour = +f.querySelector(".canal-hour").value, m = f.querySelector(".canal-cfg-msg");
+        fetch("/api/slack/canal", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ on: on, hour: hour }) })
+          .then(function (r) { return r.json(); })
+          .then(function (d) { canal = d; m.textContent = d.on ? "Listo: sale automático de lunes a viernes a las " + horas[d.hour - 8][1] + "." : "Envío diario apagado."; })
+          .catch(function () { m.textContent = "No se guardó. Revisa tu conexión."; });
+      };
+      f.querySelector(".canal-on").onchange = saveCanal;
+      f.querySelector(".canal-hour").onchange = function () { if (f.querySelector(".canal-on").checked) saveCanal(); };
+    }
     var ta = f.querySelector("textarea");
     ta.value = avanceText();
     f.querySelector(".copy").onclick = function () {
@@ -636,6 +662,8 @@
   function loadSlack() {
     return fetch("/api/slack/status", { cache: "no-store" }).then(function (r) { return r.json(); })
       .then(function (s) { slack = { configurado: !!s.configurado, conectados: s.conectados || {} }; render(); }).catch(function () {});
+    fetch("/api/slack/canal", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (c) { if (c) canal = c; }).catch(function () {});
   }
 
   // ---------- Filtros ----------

@@ -24,3 +24,9 @@ Comandos: Build `npm install`, Start `npm start`. Sin Supabase, `node server.js`
 - Todo pide sesión salvo `/login`, `/auth/*`, `/health`, `logo.png` y la fuente. Las rutas `/api/*` responden 401.
 - Slack: cada conexión guarda el correo de quien la hizo; solo esa persona puede mandar avances con ella o desconectarla.
 - Configuración: cliente OAuth web en Google Cloud con la URL de retorno `https://<proyecto>.supabase.co/auth/v1/callback`; en Supabase, proveedor Google activado, Site URL `https://leveloop-daily.onrender.com` y Redirect URL `https://leveloop-daily.onrender.com/auth/callback`.
+
+## Avance diario a #leveloop-agency
+
+- `SLACK_WEBHOOK_URL` en Render: el Incoming Webhook de la app de Slack, apuntando a #leveloop-agency.
+- En la app, "Avance para Slack" tiene "Enviar a #leveloop-agency" y la casilla para mandarlo automático de lunes a viernes a una hora (hora de México, 6 pm por omisión). Viene apagado.
+- El envío automático lo dispara un cron de Supabase (Integrations → Cron) que hace GET a `https://leveloop-daily.onrender.com/cron/avance-diario` cada 15 minutos entre 18:00 y 03:59 UTC (`*/15 18-23,0-3 * * *`). La ruta manda como máximo una vez al día, solo si está encendido y ya pasó la hora, así que aguanta que Render tarde en despertar.

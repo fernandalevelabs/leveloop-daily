@@ -65,6 +65,58 @@ function page(res, msg) {
 const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 
+// ---- Avance diario al canal de Slack (Incoming Webhook) ----
+// SLACK_WEBHOOK_URL apunta a #leveloop-agency. Nada sale al canal hasta que alguien lo manda desde la app
+// o enciende el envío diario. /cron/avance-diario lo llama un cron de Supabase; manda como máximo una vez al día.
+const WEBHOOK = process.env.SLACK_WEBHOOK_URL || "";
+const DAILY_KEY = "slack-daily"; // { on, hour, lastSent } (no se puede escribir desde /api/state)
+const MX_TZ = "America/Mexico_City";
+const ESTATUS = ["Por hacer", "En proceso", "En revisión", "Completado"];
+function mxNow() {
+  const p = {};
+  for (const x of new Intl.DateTimeFormat("en-CA", { timeZone: MX_TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: "h23" }).formatToParts(new Date())) p[x.type] = x.value;
+  return { day: `${p.year}-${p.month}-${p.day}`, hm: `${p.hour}:${p.minute}`, hour: +p.hour, weekday: p.weekday };
+}
+const fmtDia = (d, opts) => new Date(d + "T12:00:00Z").toLocaleDateString("es-MX", { ...opts, timeZone: "UTC" });
+function avanceDelDia(db) {
+  const { day: hoy, hm } = mxNow();
+  const acts = (db && db.activities) || [], strats = (db && db.strategies) || [], brands = (db && db.brands) || [];
+  const late = (a) => a.s !== 3 && !!a.d && (a.d < hoy || (a.d === hoy && !!a.time && a.time <= hm));
+  const lines = ["*Avance diario · " + fmtDia(hoy, { day: "numeric", month: "long" }) + "*"];
+  [["Completados", (a) => a.done === hoy], ["Para hoy", (a) => a.d === hoy && a.s !== 3 && !late(a)], ["Atrasados", late]].forEach(([titulo, f]) => {
+    const list = acts.filter(f);
+    lines.push("", "*" + titulo + " (" + list.length + ")*");
+    for (const a of list) {
+      const st = strats.find((x) => x.id === a.strategyId), br = st && brands.find((x) => x.id === st.brandId);
+      lines.push("• " + (br ? br.name : "Sin marca") + " · " + (st ? st.name + " · " : "") + a.name + " — " + (a.p || "Sin responsable") +
+        (a.time ? " · Entrega " + (a.d === hoy ? "" : fmtDia(a.d, { day: "numeric", month: "short" }) + " ") + a.time : "") +
+        (a.s === 3 ? "" : " · " + (ESTATUS[a.s] || "")));
+    }
+  });
+  return lines.join("\n");
+}
+async function alCanal(text) {
+  const r = await fetch(WEBHOOK, { method: "POST", headers: { "Content-Type": "application/json; charset=utf-8" }, body: JSON.stringify({ text: String(text).slice(0, 39000) }) });
+  const body = await r.text();
+  if (!r.ok) throw new Error(body || "HTTP " + r.status);
+}
+const dailyCfg = async () => ({ on: false, hour: 18, lastSent: "", ...((await readKey(DAILY_KEY)) || {}) });
+let enviandoDiario = false;
+async function cronAvance() {
+  if (!WEBHOOK) return "sin webhook";
+  const cfg = await dailyCfg(), now = mxNow();
+  if (!cfg.on) return "apagado";
+  if (now.weekday === "Sat" || now.weekday === "Sun") return "fin de semana";
+  if (now.hour < cfg.hour) return "todavía no es la hora";
+  if (cfg.lastSent === now.day || enviandoDiario) return "ya se mandó hoy";
+  enviandoDiario = true;
+  try {
+    await alCanal(avanceDelDia(await readKey("leveloop-data-v2")));
+    await write(DAILY_KEY, { ...cfg, lastSent: now.day });
+    return "enviado";
+  } finally { enviandoDiario = false; }
+}
+
 // ---- Inicio de sesión con Google (Supabase Auth) ----
 // Entra cualquier cuenta de Google. Si ALLOWED_EMAILS tiene correos (separados por coma), solo entran esos.
 const crypto = require("crypto");
@@ -190,6 +242,11 @@ http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://x");
     if (await handleAuth(req, res, url)) return;
+    if (url.pathname === "/cron/avance-diario") {
+      const r = await cronAvance().catch((e) => { console.error("avance diario", e.message); return "error"; });
+      res.writeHead(r === "error" ? 500 : 200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(r);
+    }
     const user = getUser(req);
     if (!user && !PUBLIC_FILES.has(url.pathname)) {
       if (url.pathname.startsWith("/api/")) return json(res, 401, { error: "Inicia sesión para continuar." });
@@ -266,6 +323,26 @@ http.createServer(async (req, res) => {
       });
       const d = await r.json();
       if (!d.ok) return json(res, 400, { error: "Slack respondió: " + d.error });
+      return json(res, 200, { ok: true });
+    }
+    if (url.pathname === "/api/slack/canal" && req.method === "GET") {
+      const cfg = await dailyCfg();
+      return json(res, 200, { listo: !!WEBHOOK, on: !!cfg.on, hour: cfg.hour, lastSent: cfg.lastSent });
+    }
+    if (url.pathname === "/api/slack/canal" && req.method === "PUT") {
+      const b = JSON.parse(await readBody(req) || "{}"), cfg = await dailyCfg();
+      const hour = Math.min(22, Math.max(8, parseInt(b.hour, 10) || cfg.hour));
+      const next = { ...cfg, on: !!b.on, hour, by: user.email };
+      // Si lo encienden después de la hora, no lo manda hasta mañana.
+      if (next.on && !cfg.on && mxNow().hour >= hour) next.lastSent = mxNow().day;
+      await write(DAILY_KEY, next);
+      return json(res, 200, { listo: !!WEBHOOK, on: next.on, hour: next.hour, lastSent: next.lastSent });
+    }
+    if (url.pathname === "/api/slack/canal" && req.method === "POST") {
+      if (!WEBHOOK) return json(res, 400, { error: "Falta SLACK_WEBHOOK_URL en Render." });
+      const { text } = JSON.parse(await readBody(req) || "{}");
+      if (!text || !String(text).trim()) return json(res, 400, { error: "El avance está vacío." });
+      try { await alCanal(text); } catch (e) { console.error("slack canal", e.message); return json(res, 400, { error: "Slack respondió: " + e.message.slice(0, 120) }); }
       return json(res, 200, { ok: true });
     }
     if (url.pathname === "/health") { res.writeHead(200); return res.end("ok"); }
