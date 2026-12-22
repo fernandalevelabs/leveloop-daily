@@ -130,12 +130,12 @@ function loginPage(res, req, url) {
 <style>@font-face{font-family:M;src:url(/montserrat.woff2) format("woff2");font-weight:100 900}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:M,system-ui,sans-serif;background:linear-gradient(135deg,#fff7ee,#f1eaff);color:#1d1530;padding:20px}
 .card{background:#fff;border-radius:24px;padding:40px 32px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(74,12,218,.12)}
-.top{margin-bottom:24px}.lv-logo{--w:124px;font-size:21px}.theme-toggle{position:fixed;top:16px;right:16px}
+.top{margin-bottom:24px}.lv-logo{--w:200px}.theme-toggle{position:fixed;top:16px;right:16px}
 [data-theme=dark]{color-scheme:dark}[data-theme=dark] body{background:linear-gradient(135deg,#1f1726,#17132a);color:#ece9f4}[data-theme=dark] .card{background:#1b1825;box-shadow:0 20px 60px rgba(0,0,0,.4)}[data-theme=dark] p{color:#c3bed2}[data-theme=dark] a.g{color:#ece9f4;border-color:#3a3450}[data-theme=dark] a.g:hover{background:#241f33}[data-theme=dark] .msg{background:#3a2611;color:#ffc999}
 h1{font-size:22px;margin:0 0 8px}p{color:#5d566b;font-size:14px;line-height:1.5;margin:0 0 24px}
 a.g{display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #ddd6ec;border-radius:999px;padding:12px 18px;color:#1d1530;text-decoration:none;font-weight:600}
 a.g:hover{background:#f7f3ff}.msg{background:#fff3e8;color:#8a3d00;border-radius:12px;padding:12px;font-size:14px;margin-bottom:20px}</style></head>
-<body><button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro"></button><main class="card"><div class="top"><span class="lv-logo"><span class="mark" role="img" aria-label="Leveloop"></span>Daily</span></div>
+<body><button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro"></button><main class="card"><div class="top"><span class="lv-logo" role="img" aria-label="Leveloop Daily"></span></div>
 <h1>Hola de nuevo</h1><p>Entra con la cuenta de Google de tu trabajo.</p>
 ${msg ? `<div class="msg">${msg}</div>` : ""}
 ${authReady() ? `<a class="g" href="/auth/google?next=${encodeURIComponent(next)}"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar con Google</a>` : ""}
@@ -179,11 +179,11 @@ async function handleAuth(req, res, url) {
   return false;
 }
 // Archivos que la pantalla de entrada necesita sin sesión.
-const PUBLIC_FILES = new Set(["/logo.png", "/logo.svg", "/theme.js", "/marca.css", "/montserrat.woff2", "/health", "/favicon.ico", "/privacidad.html"]);
+const PUBLIC_FILES = new Set(["/logo.png", "/logo.svg", "/logo-leveloop.svg", "/logo-daily.svg", "/theme.js", "/marca.css", "/montserrat.woff2", "/health", "/favicon.ico", "/privacidad.html"]);
 
 const types = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-  ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2",
+  ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2",
 };
 
 http.createServer(async (req, res) => {

@@ -1,11 +1,12 @@
 /* Logo de Leveloop + "Daily" y botón de modo oscuro. Lo usan todas las pantallas. */
 @font-face { font-family:Montserrat; src:url(/montserrat.woff2) format("woff2"); font-weight:100 900 }
-.lv-logo { --w:142px; display:inline-block; font-family:Montserrat,sans-serif; white-space:nowrap; line-height:1; font-weight:650; letter-spacing:-.045em; color:var(--logo-word,#6e29f8); text-decoration:none }
-/* El logo es un SVG que se pinta con --logo-ink: negro en modo claro y blanco en oscuro.
-   El margen negativo de abajo pone la línea base de "leveloop" (86% de su alto) en la línea base de "Daily". */
-.lv-logo .mark { display:inline-block; vertical-align:baseline; width:var(--w); height:calc(var(--w) * 95 / 300); margin:0 .3em calc(var(--w) * -13.5 / 300) 0;
-  background:var(--logo-ink,#0f0f0f); -webkit-mask:url(/logo.svg) center / contain no-repeat; mask:url(/logo.svg) center / contain no-repeat }
-[data-theme=dark] { --logo-ink:#fff; --logo-word:#a98bff }
+/* Logo "leveloop daily" en dos capas (SVG del logo de referencia): la parte de leveloop se pinta con
+   --logo-ink (negro en claro, blanco en oscuro) y "daily" con --logo-accent (morado). */
+.lv-logo { --w:172px; position:relative; display:inline-block; flex:none; width:var(--w); aspect-ratio:1665 / 333; text-decoration:none }
+.lv-logo::before, .lv-logo::after { content:""; position:absolute; inset:0 }
+.lv-logo::before { background:var(--logo-ink,#000); -webkit-mask:url(/logo-leveloop.svg) center / contain no-repeat; mask:url(/logo-leveloop.svg) center / contain no-repeat }
+.lv-logo::after { background:var(--logo-accent,#6001c2); -webkit-mask:url(/logo-daily.svg) center / contain no-repeat; mask:url(/logo-daily.svg) center / contain no-repeat }
+[data-theme=dark] { --logo-ink:#fff; --logo-accent:#8a5cff }
 .theme-toggle { display:inline-grid; place-items:center; flex:none; width:39px; height:39px; min-height:0; padding:0; border-radius:50%; border:1px solid var(--border,#e7e5ed); background:transparent; color:inherit; cursor:pointer }
 .theme-toggle:hover { background:#f4efff }
 .theme-toggle svg { width:18px; height:18px }

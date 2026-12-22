@@ -15,7 +15,7 @@
 <body>
   <header>
     <div class="wrap">
-      <a class="lv-logo logo" href="/"><span class="mark" role="img" aria-label="Leveloop"></span>Daily</a>
+      <a class="lv-logo logo" href="/" aria-label="Leveloop Daily"></a>
       <nav></nav>
       <div class="right">
         <button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro"></button>
@@ -26,22 +26,10 @@
 
   <main class="wrap">
     <section id="hero">
-      <svg class="art" viewBox="0 0 500 300" aria-hidden="true">
-        <defs>
-          <linearGradient id="disc" x1="0%" x2="95%" y1="0%" y2="60%">
-            <stop stop-color="#fff1ce"/><stop offset=".12" stop-color="#ff8103"/><stop offset=".32" stop-color="#ff936f"/>
-            <stop offset=".58" stop-color="#c089ef"/><stop offset=".81" stop-color="#8240ff"/><stop offset="1" stop-color="#4a0cda"/>
-          </linearGradient>
-          <linearGradient id="edge" x2=".3" y2="1"><stop stop-color="white"/><stop offset=".6" stop-color="#ffede8"/><stop offset="1" stop-color="#cbb3ff"/></linearGradient>
-        </defs>
-        <g transform="translate(256 150) rotate(43)" fill="url(#disc)" stroke="url(#edge)" stroke-width="3">
-          <ellipse cy="121" rx="68" ry="21"/><ellipse cy="96" rx="110" ry="32"/><ellipse cy="61" rx="137" ry="38"/><ellipse cy="17" rx="155" ry="42"/>
-          <ellipse cy="-31" rx="150" ry="41"/><ellipse cy="-74" rx="126" ry="35"/><ellipse cy="-108" rx="92" ry="27"/><ellipse cy="-131" rx="47" ry="14"/>
-        </g>
-      </svg>
+      <div class="art" aria-hidden="true"></div>
       <div class="copy">
         <div id="date"></div>
-        <h1>Hola, Fernanda <span aria-hidden="true"><svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="4"><path d="M16 0v32M0 16h32M5 5l22 22M5 27 27 5"/></svg></span></h1>
+        <h1>Hola, <span class="name">Fernanda</span></h1>
         <div id="progress"></div>
       </div>
     </section>

@@ -9,7 +9,7 @@ header { border-bottom:1px solid var(--border); background:#fff }
 header .wrap, header .right, nav, button, .heading, .actions, #toolbar, #tabs, .search, .row>div, #date, #progress>div, .pill { align-items:center; display:flex }
 header .wrap, .heading, #toolbar, #progress>div { justify-content:space-between }
 header .wrap { height:82px }
-header .logo { font-size:23px }
+header .logo { --w:176px }
 header .right { gap:10px }
 .me, .avatar, .brand { border-radius:50%; flex:none; place-items:center; width:30px; height:30px; font-size:11px; font-weight:680; display:grid }
 .me { color:#5a21bf; background:#e7ddff; width:39px; height:39px; font-size:13px }
@@ -107,7 +107,7 @@ p { text-align:center; overflow-wrap:anywhere; padding:15px }
 @media (width<=880px) {
   #toolbar { flex-direction:column; align-items:stretch }
   .search { flex:1 }
-  header .logo { --w:115px; font-size:19px }
+  header .logo { --w:140px }
   nav button { font-size:12px }
   .copy { padding:26px }
   .art { right:0 }
@@ -337,4 +337,46 @@ form textarea[rows] { height:auto }
   [data-theme=dark] #hero { background-color:#181424 }
   [data-theme=dark] #hero:before { background:linear-gradient(90deg,#18142400 35%,#181424ab 61%,#0000 75%) }
   [data-theme=dark] #progress b { color:#cdb6ff }
+}
+
+/* ---- Bienvenida con la ilustración de referencia (claro y oscuro) ---- */
+#hero { background:#fcf5f2; min-height:236px; display:flex; align-items:center }
+#hero:after { content:none }
+#hero .art { position:absolute; top:0; right:0; bottom:0; width:68%; height:auto; z-index:-2; filter:none;
+  background:url(/hero-claro.webp) right center / cover no-repeat;
+  -webkit-mask-image:linear-gradient(90deg,#0000,#000 24%); mask-image:linear-gradient(90deg,#0000,#000 24%) }
+#hero .copy { padding:34px 44px; width:min(560px,46%) }
+#hero #date { color:#241d3b; font-size:15px; font-weight:560 }
+#hero #date svg { color:#7539fa; width:19px; height:19px }
+#hero h1 { color:#1f1934; letter-spacing:-.045em; font-weight:760; margin:10px 0 22px }
+#hero h1 .name { color:#7539fa; font-family:inherit }
+#hero #progress { width:100%; color:#3d3654; font-size:13.5px }
+#hero #progress>div:first-child { color:#1f1934; font-size:15.5px }
+#hero #progress strong { font-weight:700 }
+#hero #progress b { color:#7539fa; font-size:16px; font-weight:750 }
+#hero .track { background:#e6d7ed; height:9px; margin:10px 0 12px }
+#hero .track div { background:linear-gradient(90deg,#6e29f8,#8b5cff) }
+[data-theme=dark] #hero { background:#0c091a }
+[data-theme=dark] #hero .art { background-image:url(/hero-oscuro.webp) }
+[data-theme=dark] #hero #date, [data-theme=dark] #hero h1, [data-theme=dark] #hero #progress>div:first-child { color:#fff }
+[data-theme=dark] #hero #date svg, [data-theme=dark] #hero h1 .name, [data-theme=dark] #hero #progress b { color:#8653f7 }
+[data-theme=dark] #hero #progress { color:#d8d3e6 }
+[data-theme=dark] #hero .track { background:#473c5d }
+@media (width<=880px) {
+  #hero .copy { width:min(440px,56%); padding:28px }
+  #hero .art { width:80% }
+}
+@media (width<=780px) {
+  #hero, [data-theme=dark] #hero { min-height:0; background-color:#fcf5f2 }
+  [data-theme=dark] #hero { background-color:#0c091a }
+  #hero .art { width:100%; background-position:62% center; opacity:.9 }
+  #hero:before, [data-theme=dark] #hero:before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#fcf5f2 30%,#fcf5f2cc 55%,#fcf5f200 92%) }
+  [data-theme=dark] #hero:before { background:linear-gradient(90deg,#0c091a 30%,#0c091acc 55%,#0c091a00 92%) }
+  #hero .copy { width:100%; padding:22px 18px }
+  #hero #date { font-size:12px }
+  #hero h1 { margin:8px 0 18px }
+  #hero #progress { width:72%; font-size:11.5px }
+  #hero #progress>div:first-child, #hero #progress b { font-size:12.5px }
+  #hero #progress b { color:#7539fa }
+  [data-theme=dark] #hero #progress b { color:#8653f7 }
 }

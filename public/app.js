@@ -741,8 +741,8 @@
     fetch("/api/me", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
       if (!me || !me.email) return;
       var name = me.name || me.email.split("@")[0], first = name.split(" ")[0];
-      var h1 = $("#hero h1");
-      if (h1 && h1.firstChild) h1.firstChild.nodeValue = "Hola, " + first + " ";
+      var nm = $("#hero h1 .name");
+      if (nm) nm.textContent = first;
       var el = $(".me");
       if (!el) return;
       el.textContent = name.split(/\s+/).map(function (w) { return w.charAt(0); }).join("").slice(0, 2).toUpperCase();
