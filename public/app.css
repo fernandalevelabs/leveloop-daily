@@ -366,17 +366,21 @@ form textarea[rows] { height:auto }
   #hero .copy { width:min(440px,56%); padding:28px }
   #hero .art { width:80% }
 }
+/* En el celular la ilustración va arriba como franja (recorte sin el texto "Laboratorio de IA")
+   y el texto abajo sobre fondo liso, para que nada se encime ni se corte. */
 @media (width<=780px) {
-  #hero, [data-theme=dark] #hero { min-height:0; background-color:#fcf5f2 }
-  [data-theme=dark] #hero { background-color:#0c091a }
-  #hero .art { width:100%; background-position:62% center; opacity:.9 }
-  #hero:before, [data-theme=dark] #hero:before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#fcf5f2 30%,#fcf5f2cc 55%,#fcf5f200 92%) }
-  [data-theme=dark] #hero:before { background:linear-gradient(90deg,#0c091a 30%,#0c091acc 55%,#0c091a00 92%) }
-  #hero .copy { width:100%; padding:22px 18px }
-  #hero #date { font-size:12px }
-  #hero h1 { margin:8px 0 18px }
-  #hero #progress { width:72%; font-size:11.5px }
-  #hero #progress>div:first-child, #hero #progress b { font-size:12.5px }
+  #hero { min-height:0; flex-direction:column; align-items:stretch }
+  #hero:before, [data-theme=dark] #hero:before { content:none }
+  #hero .art { position:relative; inset:auto; width:100%; height:auto; aspect-ratio:940 / 359; opacity:1; z-index:0;
+    background:url(/hero-claro-movil.webp) center / cover no-repeat;
+    -webkit-mask-image:linear-gradient(180deg,#000 70%,#0000); mask-image:linear-gradient(180deg,#000 70%,#0000) }
+  [data-theme=dark] #hero .art { background-image:url(/hero-oscuro-movil.webp) }
+  #hero .copy { width:100%; padding:4px 18px 20px; margin-top:-6px }
+  #hero #date { font-size:12.5px }
+  #hero h1 { margin:8px 0 16px; font-size:clamp(26px,7.6vw,34px); overflow-wrap:anywhere }
+  #hero #progress { width:100%; font-size:12px }
+  #hero #progress>div:first-child, #hero #progress b { font-size:13.5px }
   #hero #progress b { color:#7539fa }
   [data-theme=dark] #hero #progress b { color:#8653f7 }
+  #hero .track { margin:8px 0 10px }
 }

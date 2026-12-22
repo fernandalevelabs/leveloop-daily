@@ -740,7 +740,10 @@
   function loadMe() {
     fetch("/api/me", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
       if (!me || !me.email) return;
-      var name = me.name || me.email.split("@")[0], first = name.split(" ")[0];
+      // Nombre de pila: el de la cuenta de Google; si no viene, la primera parte del correo (fernanda.leveloop -> Fernanda).
+      var name = (me.name || "").trim() || me.email.split("@")[0].split(/[._\-+0-9]+/).filter(Boolean)[0] || me.email.split("@")[0];
+      var first = name.split(/[\s._\-+0-9]+/).filter(Boolean)[0] || name;
+      first = first.charAt(0).toUpperCase() + first.slice(1);
       var nm = $("#hero h1 .name");
       if (nm) nm.textContent = first;
       var el = $(".me");
