@@ -383,4 +383,10 @@ form textarea[rows] { height:auto }
   #hero #progress b { color:#7539fa }
   [data-theme=dark] #hero #progress b { color:#8653f7 }
   #hero .track { margin:8px 0 10px }
+  #hero .lab { display:block }
 }
+/* "Laboratorio de IA" como texto real en el celular (en la compu ya viene en la ilustración). */
+#hero .lab { display:none; position:absolute; left:16px; top:46%; transform:translateY(-50%); white-space:nowrap;
+  font:600 10.5px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace; letter-spacing:.24em; text-transform:uppercase; color:#2e2459; text-shadow:0 0 2px #fcf5f2,0 0 6px #fcf5f2,0 0 10px #fcf5f2 }
+[data-theme=dark] #hero .lab { color:#fff; text-shadow:0 0 2px #0c091a,0 0 6px #0c091a,0 0 10px #0c091a }
+@media (width<=360px) { #hero .lab { font-size:9.5px; letter-spacing:.18em; left:12px } }
