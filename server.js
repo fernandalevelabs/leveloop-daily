@@ -66,13 +66,15 @@ const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<":
 
 
 // ---- Inicio de sesión con Google (Supabase Auth) ----
-// Solo entran los correos de ALLOWED_EMAILS (separados por coma). Si falta, nadie entra.
+// Entra cualquier cuenta de Google. Si ALLOWED_EMAILS tiene correos (separados por coma), solo entran esos.
 const crypto = require("crypto");
 const ALLOWED_EMAILS = new Set((process.env.ALLOWED_EMAILS || "").split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean));
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.createHash("sha256").update("leveloop-session:" + SB_KEY).digest("hex");
 const SESSION_DAYS = 30;
 const SECURE = /^https:/.test(process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "");
-const authReady = () => !!(SB_URL && SB_KEY && ALLOWED_EMAILS.size && BASE_URL);
+const ANY_GOOGLE = !ALLOWED_EMAILS.size || ALLOWED_EMAILS.has("*");
+const canEnter = (email) => ANY_GOOGLE || ALLOWED_EMAILS.has(email);
+const authReady = () => !!(SB_URL && SB_KEY && BASE_URL);
 const b64u = (buf) => Buffer.from(buf).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const sign = (data) => b64u(crypto.createHmac("sha256", SESSION_SECRET).update(data).digest());
 
@@ -96,7 +98,7 @@ function getUser(req) {
   try {
     const u = JSON.parse(Buffer.from(data, "base64").toString("utf8"));
     if (!u.e || !u.x || Date.now() > u.x) return null;
-    if (!ALLOWED_EMAILS.has(String(u.e).toLowerCase())) return null; // si la quitan de la lista, deja de entrar
+    if (!canEnter(String(u.e).toLowerCase())) return null; // si la quitan de la lista, deja de entrar
     return { email: String(u.e).toLowerCase(), name: u.n || "" };
   } catch (e) { return null; }
 }
@@ -121,7 +123,7 @@ function loginPage(res, req, url) {
     expired: "El inicio de sesión tardó demasiado. Inténtalo otra vez.",
     out: "Cerraste sesión.",
   };
-  const msg = !authReady() ? "Falta configurar el acceso en Render (ALLOWED_EMAILS y la conexión con Supabase)." : msgs[e] || "";
+  const msg = !authReady() ? "Falta configurar el acceso en Render (la conexión con Supabase)." : msgs[e] || "";
   res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
   res.end(`<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Entrar · Leveloop Daily</title>
 <style>@font-face{font-family:M;src:url(/montserrat.woff2) format("woff2");font-weight:100 900}
@@ -165,7 +167,7 @@ async function handleAuth(req, res, url) {
     const prov = (u.app_metadata && (u.app_metadata.providers || [u.app_metadata.provider])) || [];
     const email = String(u.email || "").toLowerCase();
     if (!r.ok || !email || !prov.includes("google")) { console.error("google login", r.status, d.error_code || d.msg || d.error || ""); redirect(res, "/login?e=fail", { "Set-Cookie": clear }); return true; }
-    if (!ALLOWED_EMAILS.has(email)) { console.warn("acceso negado a", email); redirect(res, "/login?e=noauth&email=" + encodeURIComponent(email), { "Set-Cookie": clear }); return true; }
+    if (!canEnter(email)) { console.warn("acceso negado a", email); redirect(res, "/login?e=noauth&email=" + encodeURIComponent(email), { "Set-Cookie": clear }); return true; }
     const meta = u.user_metadata || {};
     res.writeHead(302, { Location: safeNext(next), "Cache-Control": "no-store", "Set-Cookie": [clear, sessionCookie(email, String(meta.full_name || meta.name || "").slice(0, 80))] });
     res.end();

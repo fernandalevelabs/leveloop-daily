@@ -2,7 +2,7 @@
 
 Seguimiento de pendientes de la agencia, organizado por **Marca → Estrategias → Actividades**. Corre en Render y guarda los datos en Supabase.
 
-Variables de entorno en Render: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `ALLOWED_EMAILS` (correos que pueden entrar, separados por coma), y las de Slack si se usa el envío del avance.
+Variables de entorno en Render: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y, opcional, `ALLOWED_EMAILS` (si tiene correos separados por coma, solo entran esos; si falta, entra cualquier cuenta de Google), y las de Slack si se usa el envío del avance.
 Comandos: Build `npm install`, Start `npm start`. Sin Supabase, `node server.js` guarda en memoria (solo para pruebas).
 
 ## Archivos
@@ -19,7 +19,7 @@ Comandos: Build `npm install`, Start `npm start`. Sin Supabase, `node server.js`
 
 ## Acceso
 
-- Se entra con Google por Supabase Auth (flujo PKCE en el servidor, sin llaves en el navegador). Solo pasan los correos de `ALLOWED_EMAILS`; si la variable falta, nadie entra.
+- Se entra con Google por Supabase Auth (flujo PKCE en el servidor, sin llaves en el navegador). Entra cualquier cuenta de Google; si `ALLOWED_EMAILS` tiene correos, solo pasan esos.
 - La sesión es una cookie firmada de 30 días. Quitar un correo de la lista lo saca en su siguiente visita. `SESSION_SECRET` es opcional (si falta, se deriva de la llave de Supabase).
 - Todo pide sesión salvo `/login`, `/auth/*`, `/health`, `logo.png` y la fuente. Las rutas `/api/*` responden 401.
 - Slack: cada conexión guarda el correo de quien la hizo; solo esa persona puede mandar avances con ella o desconectarla.
