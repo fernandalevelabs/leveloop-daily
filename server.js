@@ -7,8 +7,9 @@ const PORT = process.env.PORT || 3000;
 const SB_URL = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
 const SB_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const TABLE = "app_state";
-// leveloop-data-v2 guarda Marca → Estrategias → Actividades. Las claves v1 de marcas y pendientes quedan como respaldo.
-const ALLOWED = new Set(["leveloop-data-v2", "leveloop-brands-v1", "leveloop-demo-v1", "leveloop-team-v1", "leveloop-content-v1", "leveloop-brandinfo-v1"]);
+// leveloop-daily-v3 guarda el tablero (marcas, estrategias, actividades, contenidos y equipo).
+// leveloop-data-v2 guardaba Marca → Estrategias → Actividades; Las claves v1 de marcas y pendientes quedan como respaldo.
+const ALLOWED = new Set(["leveloop-daily-v3", "leveloop-data-v2", "leveloop-brands-v1", "leveloop-demo-v1", "leveloop-team-v1", "leveloop-content-v1", "leveloop-brandinfo-v1"]);
 const memory = {}; // respaldo si no hay Supabase configurado (solo para pruebas)
 
 const sb = (p, opts = {}) =>
@@ -95,6 +96,25 @@ function avanceDelDia(db) {
   });
   return lines.join("\n");
 }
+// Mismo avance, con el formato del tablero nuevo (leveloop-daily-v3).
+const ESTADOS_V3 = { hacer: "Por hacer", progreso: "En progreso", bloqueo: "Bloqueo", revision: "Revisión", hecho: "Hecho" };
+function avanceDelDiaV3(d) {
+  const { day: hoy, hm } = mxNow();
+  const acts = (d && d.actividades) || [], strats = (d && d.estrategias) || [], marcas = (d && d.clientes) || [], gente = (d && d.gente) || [];
+  const late = (a) => a.s !== "hecho" && !!a.f && (a.f < hoy || (a.f === hoy && !!a.hora && a.hora <= hm));
+  const lines = ["*Avance diario · " + fmtDia(hoy, { day: "numeric", month: "long" }) + "*"];
+  [["Completados", (a) => a.s === "hecho" && a.done === hoy], ["Para hoy", (a) => a.f === hoy && a.s !== "hecho" && !late(a)], ["Atrasados", late], ["Bloqueados", (a) => a.s === "bloqueo"]].forEach(([titulo, f]) => {
+    const list = acts.filter(f);
+    lines.push("", "*" + titulo + " (" + list.length + ")*");
+    for (const a of list) {
+      const st = strats.find((x) => x.id === a.e), br = marcas.find((x) => x.id === a.c), p = gente.find((x) => x.id === a.r);
+      lines.push("• " + (br ? br.n : "Sin marca") + " · " + (st ? st.n + " · " : "") + a.n + " — " + (p ? p.n : "Sin responsable") +
+        (a.hora ? " · Entrega " + (a.f === hoy ? "" : fmtDia(a.f, { day: "numeric", month: "short" }) + " ") + a.hora : "") +
+        (a.s === "hecho" ? "" : " · " + (ESTADOS_V3[a.s] || "")) + (a.s === "bloqueo" && a.mot ? " (" + a.mot + ")" : ""));
+    }
+  });
+  return lines.join("\n");
+}
 async function alCanal(text) {
   const r = await fetch(WEBHOOK, { method: "POST", headers: { "Content-Type": "application/json; charset=utf-8" }, body: JSON.stringify({ text: String(text).slice(0, 39000) }) });
   const body = await r.text();
@@ -111,7 +131,8 @@ async function cronAvance() {
   if (cfg.lastSent === now.day || enviandoDiario) return "ya se mandó hoy";
   enviandoDiario = true;
   try {
-    await alCanal(avanceDelDia(await readKey("leveloop-data-v2")));
+    const v3 = await readKey("leveloop-daily-v3");
+    await alCanal(v3 ? avanceDelDiaV3(v3) : avanceDelDia(await readKey("leveloop-data-v2")));
     await write(DAILY_KEY, { ...cfg, lastSent: now.day });
     return "enviado";
   } finally { enviandoDiario = false; }
@@ -261,7 +282,7 @@ http.createServer(async (req, res) => {
       const key = decodeURIComponent(url.pathname.slice(11));
       if (!ALLOWED.has(key)) { res.writeHead(400); return res.end("clave no válida"); }
       let body = "";
-      for await (const c of req) { body += c; if (body.length > 2e6) throw new Error("muy grande"); }
+      for await (const c of req) { body += c; if (body.length > 8e6) throw new Error("muy grande"); }
       await write(key, JSON.parse(body));
       res.writeHead(204); return res.end();
     }

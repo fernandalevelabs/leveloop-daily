@@ -1,6 +1,6 @@
 # Leveloop Daily
 
-Seguimiento de pendientes de la agencia, organizado por **Marca → Estrategias → Actividades**. Corre en Render y guarda los datos en Supabase.
+Tablero de la agencia con el diseño de la propuesta de Alma: **Actividades** (tablero arrastrable por estatus, persona o marca), **Estrategias**, **Contenidos** (semana, mes o etapa) y **Marcas** (ficha, métricas y contenidos). Corre en Render y guarda los datos en Supabase.
 
 Variables de entorno en Render: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y, opcional, `ALLOWED_EMAILS` (si tiene correos separados por coma, solo entran esos; si falta, entra cualquier cuenta de Google), y las de Slack si se usa el envío del avance.
 Comandos: Build `npm install`, Start `npm start`. Sin Supabase, `node server.js` guarda en memoria (solo para pruebas).
@@ -8,11 +8,14 @@ Comandos: Build `npm install`, Start `npm start`. Sin Supabase, `node server.js`
 ## Archivos
 
 - `server.js`: sirve `public/`, guarda claves JSON en la tabla `app_state` (`/api/state`) y conecta Slack.
-- `public/index.html`, `public/app.css`, `public/app.js`, `public/icons.js`: la app (sin build ni dependencias).
-- `public/contenidos.html`: tabla de contenidos por grabar en la semana.
+- `public/index.html`, `public/daily.css`, `public/daily.js`: la pantalla (diseño de Alma, sin build ni dependencias).
+- `public/sync.js`: guarda en el servidor, trae los cambios del equipo, pasa los datos anteriores al formato nuevo, equipo y avance para Slack.
+- `public/contenidos.html`: redirige a la vista Contenidos del tablero.
+- No hay bóveda de contraseñas: cualquier cuenta de Google puede entrar, así que no es un lugar seguro para accesos.
 
 ## Datos
 
+- `leveloop-daily-v3` (actual): `{ clientes, estrategias, actividades, contenidos, gente }`. La primera vez se arma con las claves de abajo (que no se borran) y suma las marcas, estrategias, actividades y contenidos de la propuesta de Alma que no estaban.
 - `leveloop-data-v2`: `{ brands: [{id, name}], strategies: [{id, brandId, name, goal, period, s}], activities: [{id, strategyId, name, p, d, time, s, done}] }`.
 - `leveloop-team-v1`: nombres del equipo. `leveloop-brandinfo-v1`: logo, descripción y kit por nombre de marca.
 - `leveloop-brands-v1` y `leveloop-demo-v1`: versión anterior. Al abrir la app por primera vez se pasan a `leveloop-data-v2` (cada pendiente queda en la estrategia "General" de su marca) y no se borran.

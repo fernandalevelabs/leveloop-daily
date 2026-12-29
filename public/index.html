@@ -1,66 +1,29 @@
 <!doctype html>
 <html lang="es-MX">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Leveloop Daily</title>
-  <meta name="theme-color" content="#ffffff">
-  <script src="/theme.js"></script>
-  <link rel="preload" href="/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/app.css">
-  <link rel="stylesheet" href="/marca.css">
-  <script src="/icons.js" defer></script>
-  <script src="/app.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leveloop Daily</title>
+<meta name="theme-color" content="#FCFAF9">
+<link rel="icon" href="/favicon.png">
+<script src="/theme.js"></script>
+<link rel="preload" href="/dmsans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/marca.css">
+<link rel="stylesheet" href="/daily.css">
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <a class="lv-logo logo" href="/" aria-label="Leveloop Daily"></a>
-      <nav></nav>
-      <div class="right">
-        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro"></button>
-        <div class="me">FE</div>
-      </div>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <section id="hero">
-      <div class="art" aria-hidden="true"><span class="lab">Laboratorio de IA</span></div>
-      <div class="copy">
-        <div id="date"></div>
-        <h1>Hola, <span class="name">Fernanda</span></h1>
-        <div id="progress"></div>
-      </div>
-    </section>
-
-    <div class="heading"><h2 id="title"></h2><div class="actions" id="actions"></div></div>
-
-    <div id="toolbar">
-      <div id="tabs"></div>
-      <div class="actions">
-        <label class="search"><span class="i-search"></span><input id="query" type="search" placeholder="Buscar..." aria-label="Buscar"></label>
-        <button type="button" id="filter">Filtros</button>
-      </div>
-    </div>
-
-    <div id="results"><p>Cargando...</p></div>
-  </main>
-
-  <!-- Ventana principal y una segunda para crear marca o estrategia sin cerrar la primera -->
-  <dialog id="dlg"><form></form></dialog>
-  <dialog id="sub"><form></form></dialog>
-
-  <button type="button" class="multi" id="multi" hidden>☑ Seleccionar varios</button>
-  <div class="selbar" id="selbar" hidden>
-    <span class="n"></span>
-    <button type="button" class="t">Todos</button>
-    <button type="button" class="b">Borrar</button>
-    <button type="button" class="x">Cancelar</button>
-  </div>
-  <div class="toast" id="toast" role="status" hidden></div>
-
-  <!-- Fuente Montserrat: SIL Open Font License 1.1 (https://github.com/JulietaUla/Montserrat).
-       Íconos: Lucide, licencia ISC (https://lucide.dev). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="deg" gradientUnits="userSpaceOnUse" x1="3" y1="25" x2="47" y2="25"><stop offset="0" stop-color="#481C7E"/><stop offset=".45" stop-color="#AF398F"/><stop offset=".72" stop-color="#CD5C66"/><stop offset="1" stop-color="#DA7738"/></linearGradient></defs></svg>
+<header><div class="wrap top"><a class="lv-logo" href="/" aria-label="Leveloop Daily"></a><nav aria-label="Secciones"><button data-v="actividades">Actividades</button><button data-v="estrategias">Estrategias</button><button data-v="contenidos">Contenidos</button><button data-v="clientes">Marcas</button></nav>
+<div class="acc"><button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro"></button><button class="btn ic pel" id="son" aria-pressed="false" aria-label="Sonido al terminar" title="Sonido al terminar"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8v4h3l4 3.5v-11L6 8zM13 7.5a3.5 3.5 0 0 1 0 5M15.3 5a7 7 0 0 1 0 10"/></svg></button><button class="btn txt" id="nE" title="Nueva estrategia" aria-label="Nueva estrategia"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/></svg><span class="lbl">Nueva estrategia</span></button><button class="btn pri txt" id="nA" title="Nueva actividad" aria-label="Nueva actividad"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg><span class="lbl">Nueva actividad</span></button><button class="btn ic yo" id="yo" aria-label="Cerrar sesión">·</button></div></div></header>
+<main class="wrap"><div id="zTablero"><div class="saludo"><div><h1>Hola</h1><p id="resumen"></p></div><div class="avance"><div><span>Avance del equipo</span><span id="avNum"></span></div><div class="barra" id="avBar" style="--p:0%"><i></i></div></div></div>
+<div class="bucles" id="bucles" role="group" aria-label="Filtrar por marca"></div>
+<div class="controles"><div class="seg" id="segC" role="group" aria-label="Ver contenidos por" hidden><button data-cal="semana">Semana</button><button data-cal="mes">Mes</button><button data-cal="estatus">Por etapa</button></div><div class="seg" id="segT" role="group" aria-label="Ver por"><button data-g="estatus">Por estatus</button><button data-g="persona">Por persona</button><button data-g="cliente">Por marca</button></div><div class="gente" id="gente" role="group" aria-label="Filtrar por persona"></div><label class="busca"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><span class="vh">Buscar</span><input id="q" type="search" placeholder="Buscar"></label></div>
+<div id="calNav"></div><div class="tablero" id="tablero"></div></div><div id="zClientes" hidden></div>
+<div class="pie-app"><button id="slack">Avance para Slack</button></div></main>
+<dialog id="formato" aria-label="Formato"></dialog><dialog id="chico"></dialog><input type="file" id="foto" accept="image/*" hidden><datalist id="mets"><option>Mensajes por día<option>Citas por semana<option>Ventas por semana<option>Costo por resultado<option>Ticket promedio<option>Seguidores<option>Visitas<option>Reseñas<option>Clientes nuevos</datalist><canvas id="fiesta" aria-hidden="true"></canvas>
+<script src="/daily.js"></script>
+<script src="/sync.js"></script>
+<!-- Diseño: propuesta visual de Alma (Leveloop). Fuentes Nunito y DM Sans: SIL Open Font License 1.1. -->
 </body>
 </html>
